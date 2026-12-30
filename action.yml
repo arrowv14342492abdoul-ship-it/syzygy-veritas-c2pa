@@ -1,0 +1,61 @@
+name: 'SYZYGY Veritas C2PA 2.1 Post-Quantum Provenance Verifier'
+description: 'Fail-closed C2PA 2.1 ISO 19566-5 JUMBF (PNG caBX / JPEG APP11) & COSE_Sign1 ML-DSA-87/SLH-DSA-256s provenance verification with SARIF 2.1.0 & CycloneDX 1.6 output.'
+author: 'Syzygy Holdings B.V.'
+branding:
+  icon: 'check-circle'
+  color: 'purple'
+inputs:
+  file:
+    description: 'Path to embedded PNG/JPEG or detached artifact to verify'
+    required: true
+  pub:
+    description: 'Path to trusted public key bundle JSON (--pub)'
+    required: true
+  manifest:
+    description: 'Optional path to detached .c2pa.json manifest'
+    required: false
+    default: ''
+  sarif-file:
+    description: 'Output path for OASIS SARIF 2.1.0 verification report'
+    required: false
+    default: 'veritas-c2pa.sarif'
+outputs:
+  verified:
+    description: 'true if C2PA 2.1 JUMBF/COSE_Sign1 PQC signatures and hashes verified against --pub'
+    value: ${{ steps.verify.outputs.verified }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js 24
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - name: Install @noble/post-quantum runtime dependency
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm install --omit=dev --no-audit --no-fund
+    - id: verify
+      name: Verify C2PA 2.1 PQC Provenance
+      shell: bash
+      env:
+        TARGET_FILE: ${{ inputs.file }}
+        PUB_FILE: ${{ inputs.pub }}
+        MANIFEST_FILE: ${{ inputs.manifest }}
+        SARIF_OUT: ${{ inputs.sarif-file }}
+      run: |
+        set +e
+        EXTRA=()
+        if [ -n "$MANIFEST_FILE" ]; then EXTRA+=(--manifest "$MANIFEST_FILE"); fi
+        node "${{ github.action_path }}/bin/syzygy-veritas.mjs" verify --in "$TARGET_FILE" --pub "$PUB_FILE" "${EXTRA[@]}" --format sarif --quiet > "$SARIF_OUT"
+        STATUS=$?
+        VERIFIED=$([ "$STATUS" -eq 0 ] && echo "true" || echo "false")
+        echo "verified=$VERIFIED" >> "$GITHUB_OUTPUT"
+        {
+          echo "### SYZYGY Veritas C2PA 2.1 PQC Provenance Verification"
+          echo "| Artifact | Trust Anchor | Verified | SARIF |"
+          echo "| :--- | :--- | :---: | :--- |"
+          echo "| \`$TARGET_FILE\` | \`$PUB_FILE\` | \`$VERIFIED\` | \`$SARIF_OUT\` |"
+          echo ""
+          echo "Apache-2.0 Open-Core (`@syzygy-pqc/veritas-c2pa`) · Commercial Pro & Fleet Automation: https://syzygy-pqc.eu/?dealroom=commercial&pkg=veritas-c2pa"
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit "$STATUS"

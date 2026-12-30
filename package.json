@@ -1,39 +1,55 @@
 {
   "name": "@syzygy-pqc/veritas-c2pa",
-  "version": "1.0.0",
-  "description": "Post-Quantum C2PA 2.1 provenance signer and tamper verifier CLI using OpenSSL 3.5.10 FIPS-204 ML-DSA-87 (4,627-byte signatures) for CAD, STEP, 5-axis CNC G-code, GLB, and media assets.",
+  "version": "1.1.0",
+  "description": "Portable Post-Quantum C2PA 2.1 ISO 19566-5 JUMBF (PNG caBX / JPEG APP11) & RFC 9052 COSE_Sign1 provenance signer and fail-closed tamper verifier powered by @noble/post-quantum ML-DSA-87 & SLH-DSA-SHAKE-256s.",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Syzygy Holdings B.V. & Syzygy Defense, Inc.",
   "bin": {
     "syzygy-veritas": "./bin/syzygy-veritas.mjs"
   },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./jumbf": "./src/jumbf.mjs",
+    "./cose": "./src/coseCbor.mjs",
+    "./pqc": "./src/pqcSign.mjs"
+  },
   "files": [
     "bin/",
+    "src/",
+    "action.yml",
     "README.md",
+    "SECURITY.md",
     "LICENSE",
     "NOTICE"
   ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "keywords": [
     "c2pa",
+    "jumbf",
+    "cose-sign1",
+    "eu-ai-act",
     "provenance",
     "pqc",
     "ml-dsa-87",
+    "slh-dsa",
     "fips-204",
-    "openssl-3.5",
+    "fips-205",
     "gcode",
     "cad",
     "tamper-detection",
-    "stuxnet-shield"
+    "sarif",
+    "cyclonedx"
   ],
   "scripts": {
-    "test": "node bin/syzygy-veritas.mjs self-test",
+    "test": "node --test test/veritasC2pa.test.mjs",
     "selftest": "node bin/syzygy-veritas.mjs self-test"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@noble/post-quantum": "^0.8.0"
+  },
   "homepage": "https://syzygy-pqc.eu/?dealroom=commercial&pkg=veritas-c2pa",
   "repository": {
     "type": "git",
